@@ -1,0 +1,18 @@
+{
+  "id": "ZeroTrustSSL",
+  "name": "ZeroTrustSSL",
+  "url": "https://acme.zerotrustssl.org",
+  "version": "2.0.0",
+  "description": "Zero-Storage, Dual-Signed Co-Minting Ephemeral SSL (.ztcrt + X.509) anchored to RFC 9460 HTTPS key65280 (zerotrustssl.org).",
+  "api_class": "Cpanel::SSL::Auto::Provider::ZeroTrustSSL",
+  "terms_of_service": "https://zerotrustssl.org/terms",
+  "features": {
+    "wildcards": true,
+    "short_lived_micro_epochs": true,
+    "dual_signature_comint": true,
+    "rfc9460_key65280": true,
+    "validity_hours": 72,
+    "renewal_hours": 24,
+    "zero_storage": true
+  }
+}

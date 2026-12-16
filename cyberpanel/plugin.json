@@ -1,0 +1,9 @@
+{
+  "name": "ZeroTrustSSL",
+  "version": "2.0.0",
+  "author": "ZeroTrustSSL Foundation (zerotrustssl.org)",
+  "description": "Zero-Challenge, Dual-Signed Co-Minting SSL (.ztcrt + X.509) anchored to RFC 9460 HTTPS key65280 for CyberPanel & LiteSpeed.",
+  "endpoint": "https://acme.zerotrustssl.org",
+  "interval_minutes": 5,
+  "validity_hours": 72
+}

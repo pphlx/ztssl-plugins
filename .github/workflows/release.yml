@@ -1,0 +1,100 @@
+name: Release & Provenance (ZeroTrustSSL Plugins & CLI)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: "go.mod"
+
+      - name: Run unit tests & vet
+        run: |
+          go test -v ./...
+          go vet ./...
+
+      - name: Build CLI binaries & control panel packages
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+
+          # Track C: Native Go MuSig2 CLI (Linux amd64 + Windows amd64)
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/zerotrustssl-linux ./zerotrustssl.go
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/zerotrustssl.exe ./zerotrustssl.go
+          chmod 0755 dist/zerotrustssl-linux
+
+          # Track A: Standalone PHP AutoSSL client & Shared Hosting Bundle
+          cp zerotrustssl.php dist/zerotrustssl.php
+          mkdir -p /tmp/pkg-shared
+          cp zerotrustssl.php zerotrustssl.sh shared/.env.example shared/domains.json.example shared/README.txt /tmp/pkg-shared/
+          chmod 0755 /tmp/pkg-shared/zerotrustssl.php /tmp/pkg-shared/zerotrustssl.sh
+          (cd /tmp/pkg-shared && zip -q -r "${GITHUB_WORKSPACE}/dist/zerotrustssl-shared.zip" zerotrustssl.php zerotrustssl.sh .env.example domains.json.example README.txt)
+
+          # Track B: DirectAdmin Plugin
+          mkdir -p /tmp/pkg-da/scripts /tmp/pkg-da/user
+          cp directadmin/plugin.conf /tmp/pkg-da/
+          cp directadmin/user/index.html /tmp/pkg-da/user/
+          cp directadmin/install.sh directadmin/uninstall.sh zerotrustssl.php zerotrustssl.sh /tmp/pkg-da/scripts/
+          chmod 0755 /tmp/pkg-da/scripts/*.sh /tmp/pkg-da/scripts/zerotrustssl.php
+          (cd /tmp/pkg-da && tar -czf "${GITHUB_WORKSPACE}/dist/zerotrustssl-directadmin.tar.gz" plugin.conf scripts user)
+
+          # Track B: cPanel / WHM Provider
+          mkdir -p /tmp/pkg-cpanel
+          cp cpanel/provider.json cpanel/ZeroTrustSSL.pm cpanel/install.sh /tmp/pkg-cpanel/
+          chmod 0755 /tmp/pkg-cpanel/install.sh
+          (cd /tmp/pkg-cpanel && tar -czf "${GITHUB_WORKSPACE}/dist/zerotrustssl-cpanel.tar.gz" provider.json ZeroTrustSSL.pm install.sh)
+
+          # Track B: CyberPanel / OpenLiteSpeed Extension
+          mkdir -p /tmp/pkg-cyber
+          cp cyberpanel/plugin.json cyberpanel/autossl.py cyberpanel/install.sh /tmp/pkg-cyber/
+          chmod 0755 /tmp/pkg-cyber/install.sh /tmp/pkg-cyber/autossl.py
+          (cd /tmp/pkg-cyber && tar -czf "${GITHUB_WORKSPACE}/dist/zerotrustssl-cyberpanel.tar.gz" plugin.json autossl.py install.sh)
+
+          # Track B: Plesk Extension
+          mkdir -p /tmp/pkg-plesk/plib/hooks
+          cp plesk/meta.xml plesk/install.sh /tmp/pkg-plesk/
+          cp plesk/plib/hooks/CustomCertificateProvider.php /tmp/pkg-plesk/plib/hooks/
+          chmod 0755 /tmp/pkg-plesk/install.sh
+          (cd /tmp/pkg-plesk && zip -q -r "${GITHUB_WORKSPACE}/dist/zerotrustssl-plesk.zip" meta.xml plib install.sh)
+
+          (cd dist && sha256sum zerotrustssl-* zerotrustssl.exe zerotrustssl.php > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/zerotrustssl-*
+            dist/zerotrustssl.exe
+            dist/zerotrustssl.php
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/zerotrustssl-shared.zip
+            dist/zerotrustssl-directadmin.tar.gz
+            dist/zerotrustssl-cpanel.tar.gz
+            dist/zerotrustssl-cyberpanel.tar.gz
+            dist/zerotrustssl-plesk.zip
+            dist/zerotrustssl.php
+            dist/zerotrustssl-linux
+            dist/zerotrustssl.exe
+            dist/SHA256SUMS.txt

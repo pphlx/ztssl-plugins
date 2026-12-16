@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ZeroTrustSSL AutoSSL</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    h1 { font-size: 20px; margin-top: 0; display: flex; align-items: center; gap: 8px; }
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: #064e3b; color: #34d399; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    .details { background: #0f172a; border-radius: 8px; padding: 16px; margin: 20px 0; font-family: monospace; font-size: 13px; line-height: 1.6; color: #94a3b8; }
+    .btn { background: #3b82f6; color: white; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; }
+    .btn:hover { background: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🛡️ ZeroTrustSSL AutoSSL <span class="status-badge"><span class="dot"></span> DUAL-SIGNED (72H / 24H)</span></h1>
+    <p>Two-Key Simultaneous Co-Minting (.ztcrt + X.509) anchored to RFC 9460 HTTPS key65280 (zerotrustssl.org).</p>
+    <div class="details">
+      • Provenance Anchor:    RFC 9460 HTTPS (key65280) + Glued Origin<br>
+      • Signing Protocol:     2-Phase Co-Minting over IP2 E2EE UDP (443/7777)<br>
+      • Micro-Epoch Lifespan: 72 Hours (3 Days)<br>
+      • Automated Renewal:    Every 24 Hours (48h safety shield)<br>
+      • Inspection Interval:  Every 15 Minutes (auto-upgrades solo certs)<br>
+      • Cryptographic Proof:  Drand / Bitcoin Entropy + OID 1.3.6.1.4.1.99999.2
+    </div>
+    <form method="POST">
+      <input type="hidden" name="action" value="renew_now">
+      <button type="submit" class="btn">⚡ Force Immediate Renewal</button>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+dist/
+zerotrustssl
+zerotrustssl-linux
+zerotrustssl.exe
+*.tar.gz
+*.zip
+__pycache__/
+.DS_Store
